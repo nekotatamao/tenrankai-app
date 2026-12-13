@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>展覧会リスト / Exhibition List</title>
+<style>
+  :root { --bg: #f1f4fd; --wall: #e4e9fa; --text: #1c2340; --sub: #565e7c; --accent: #2f4bb8; --card: #ffffff; --line: #c3cdf0; --gold: #ffc24a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c1023; --wall: #131a3a; --text: #eef1ff; --sub: #a9b2d6; --accent: #9db0ff; --card: #171e42; --line: #36437f; } }
+  * { box-sizing: border-box; }
+  body { background: linear-gradient(var(--bg), var(--wall)) fixed; color: var(--text); font-family: -apple-system, "Hiragino Sans", sans-serif; line-height: 1.85; margin: 0; padding: 20px 16px 72px; }
+  main { max-width: 700px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; line-height: 1.35; margin: .2rem 0 .3rem; }
+  h2 { font-size: 1.08rem; margin: 2rem 0 .4rem; }
+  a { color: var(--accent); }
+  .nav { display: flex; justify-content: space-between; margin: 0 0 18px; font-size: .92rem; }
+  .lead, .date { color: var(--sub); margin-top: 0; }
+  .ticket { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 22px 14px; margin: 18px 0; }
+  .ticket > summary, .q { font-weight: 600; }
+  details { border-top: 1.5px dashed var(--line); padding: 12px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+  details p { margin: .4rem 0 0; }
+  .foot { margin-top: 28px; }
+
+  .pass { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; margin: 8px 0 22px; }
+  .pass .top { padding: 22px; }
+  .pass .stub { background: var(--wall); border-top: 2px dashed var(--line); padding: 16px 22px; }
+  .pass h1 { overflow-wrap: anywhere; }
+  .days { list-style: none; margin: 6px 0 0; padding: 0; }
+  .days li { padding: 5px 0; font-weight: 600; }
+  .button { display: block; text-align: center; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 700; border-radius: 999px; padding: 13px 18px; margin: 12px 0; }
+  .small { color: var(--sub); font-size: .9rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div id="card" hidden>
+    <p class="lead" id="invite"></p>
+    <div class="pass">
+      <div class="top"><h1 id="title"></h1><div id="venue"></div><div class="small" id="period"></div></div>
+      <div class="stub" id="stub" hidden><div class="small" id="daysTitle"></div><ul class="days" id="days"></ul></div>
+    </div>
+    <a class="button" id="open"></a>
+    <p class="small" id="note"></p>
+    <p><a id="site" rel="noopener noreferrer nofollow" hidden></a></p>
+  </div>
+  <p id="broken" hidden></p>
+  <p class="foot"><a id="support" href="./"></a></p>
+</main>
+<script>
+  // リンクの「#」より後ろだけを使い、この端末の中で表示する。どこにも送らない。
+  // 人から届く中身なので、必ず文字として出し(textContent)、行き先は http と https だけにする
+  (function () {
+    "use strict";
+    var ja = (navigator.language || "ja").toLowerCase().indexOf("ja") === 0;
+    var say = function (j, e) { return ja ? j : e; };
+    var at = function (id) { return document.getElementById(id); };
+    document.documentElement.lang = ja ? "ja" : "en";
+    at("support").textContent = say("展覧会リストについて", "About Exhibition List");
+    at("support").href = ja ? "./" : "en.html";
+    var text = function (value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; };
+    var date = function (value) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(value, 10));
+      if (!m) return null;
+      var d = new Date(+m[1], +m[2] - 1, +m[3]);
+      return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
+    };
+    var show = function (d, year) { return d.toLocaleDateString(ja ? "ja-JP" : "en-US", { year: year ? "numeric" : undefined, month: ja ? "long" : "short", day: "numeric", weekday: "short" }); };
+    try {
+      var code = location.hash.slice(1);
+      if (!code || code.length > 6000) throw 0;
+      var raw = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+      var data = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, function (c) { return c.charCodeAt(0); })));
+      var title = text(data.t, 80);
+      if (!title) throw 0;
+      at("invite").textContent = say("展覧会のお誘いです", "You’re invited to an exhibition");
+      at("title").textContent = title;
+      at("venue").textContent = text(data.n, 60);
+      var s = date(data.s), e = date(data.e);
+      at("period").textContent = s && e ? show(s, true) + " – " + show(e, true) : e ? say(show(e, true) + "まで", "Until " + show(e, true)) : s ? say(show(s, true) + "から", "From " + show(s, true)) : "";
+      var parts = ja ? ["午前", "午後", "夜"] : ["morning", "afternoon", "evening"];
+      (Array.isArray(data.c) ? data.c : []).slice(0, 6).forEach(function (item) {
+        var d = item && date(item.d);
+        if (!d) return;
+        var li = document.createElement("li");
+        li.textContent = show(d, false) + (ja ? " の" : ", ") + (parts[item.p] || parts[1]);
+        at("days").appendChild(li);
+        at("stub").hidden = false;
+      });
+      at("daysTitle").textContent = say("この日はどうですか？", "How about one of these days?");
+      at("open").textContent = say("アプリで開く", "Open in the app");
+      at("open").href = "tenrankai://add#" + code.replace(/[^A-Za-z0-9_-]/g, "");
+      at("note").textContent = say("「展覧会リスト」が入っている iPhone・iPad で押すと、行きたいリストに入れられます。", "On an iPhone or iPad with Exhibition List installed, this adds it to your list.");
+      try {
+        var url = new URL(text(data.u, 300));
+        if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password && url.hostname.indexOf(".") > 0) {
+          at("site").href = url.href;
+          at("site").textContent = say("公式サイト: ", "Website: ") + url.hostname;
+          at("site").hidden = false;
+        }
+      } catch (ignored) {}
+      at("card").hidden = false;
+    } catch (error) {
+      at("broken").textContent = say("このリンクは読み取れませんでした。送ってくれた人に、もう一度送ってもらってください。", "This link couldn’t be read. Please ask your friend to send it again.");
+      at("broken").hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>

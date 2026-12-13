@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exhibition List Support</title>
+<link rel="alternate" hreflang="ja" href="index.html">
+<style>
+  :root { --bg: #f1f4fd; --wall: #e4e9fa; --text: #1c2340; --sub: #565e7c; --accent: #2f4bb8; --card: #ffffff; --line: #c3cdf0; --gold: #ffc24a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c1023; --wall: #131a3a; --text: #eef1ff; --sub: #a9b2d6; --accent: #9db0ff; --card: #171e42; --line: #36437f; } }
+  * { box-sizing: border-box; }
+  body { background: linear-gradient(var(--bg), var(--wall)) fixed; color: var(--text); font-family: -apple-system, "Hiragino Sans", sans-serif; line-height: 1.85; margin: 0; padding: 20px 16px 72px; }
+  main { max-width: 700px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; line-height: 1.35; margin: .2rem 0 .3rem; }
+  h2 { font-size: 1.08rem; margin: 2rem 0 .4rem; }
+  a { color: var(--accent); }
+  .nav { display: flex; justify-content: space-between; margin: 0 0 18px; font-size: .92rem; }
+  .lead, .date { color: var(--sub); margin-top: 0; }
+  .ticket { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 22px 14px; margin: 18px 0; }
+  .ticket > summary, .q { font-weight: 600; }
+  details { border-top: 1.5px dashed var(--line); padding: 12px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+  details p { margin: .4rem 0 0; }
+  .foot { margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="nav"><span></span><a href="index.html" hreflang="ja">日本語</a></p>
+  <h1>Exhibition List</h1>
+  <p class="lead">Snap a poster and see when you can go, based on the dates, closed days, and your calendar. After your visit, your ticket stub becomes a journal entry.</p>
+  <h2>Questions and answers</h2>
+  <div class="ticket">
+    <details><summary>How do I add an exhibition?</summary><p>Tap Snap at the bottom and photograph a poster or flyer, or choose a web screenshot. The app reads the title, venue, dates, and closed days. You’ll see a review screen before saving, so please compare the last day with your photo. You can also choose Enter by hand.</p></details>
+    <details><summary>Something was read incorrectly</summary><p>Tap any field on the review screen to fix it. Photos work best when the dates are straight and well lit. The app has no exhibition database; it only uses what is written in your photo. Dates can change, so please check the official information before you go.</p></details>
+    <details><summary>How are good days chosen?</summary><p>The app compares the exhibition dates, closed days, and opening hours with the free time in your calendar, if you allow access. Change your preferred days, times, and visit length in Settings.</p></details>
+    <details><summary>I’m not getting reminders</summary><p>Make sure notifications are on for Exhibition List in the iPhone Settings app and in the app’s own Settings. Once you plan a visit, closing reminders pause until that day has passed.</p></details>
+    <details><summary>How do I log a visit?</summary><p>Snap your ticket stub. The app reads the title and date and links it to an exhibition on your list, or creates a new entry. No stub? Use Log without a photo on the exhibition’s page.</p></details>
+    <details><summary>What is museum hopping?</summary><p>It suggests exhibitions you can see on the same day and the order to visit them. Travel times are estimates based on distance, so please check your route before you go.</p></details>
+    <details><summary>Nearby alerts</summary><p>Turn them on in Settings to be reminded near a venue on your list. Your location is checked only on your device and is never sent to the developer or other companies.</p></details>
+    <details><summary>What’s in a link I send to a friend?</summary><p>Only the title, venue, dates, official website, and suggested days. Your notes, photos, and calendar events are never included.</p></details>
+    <details><summary>Can I use it on both iPhone and iPad?</summary><p>Yes. With the same Apple Account and iCloud turned on, your list stays in sync. You can also export a backup file in Settings.</p></details>
+    <details><summary>How do I remove ads?</summary><p>Buy Remove Ads once in Settings. On a new device, use Restore purchase in the same place. You can also watch a video to pause ads for 24 hours.</p></details>
+    <details id="report-ad" open><summary>Reporting an inappropriate ad</summary><p>Tap the ⓘ (AdChoices) mark in the corner of the ad to report it to Google. You can also use the contact form below and tell us when you saw it and what it showed.</p></details>
+  </div>
+  <p class="foot"><a href="privacy-en.html">Privacy Policy</a> · <a href="https://forms.gle/fGAmbeLDpshgbAM8A">Contact</a></p>
+
+</main>
+<script>
+  // Show the ad section when opened from the app
+  if (location.hash === "#report-ad") document.getElementById("report-ad").scrollIntoView();
+</script>
+</body>
+</html>
